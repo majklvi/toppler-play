@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Перестройка</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dos-board.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="jazyky.js"></script>
+  <script defer src="play.js"></script>
+</head>
+<body>
+  <main aria-label="Перестройка">
+    <div class="screen">
+      <svg id="pond" viewBox="0 0 640 350" role="img" aria-label="Уровень 1. Монета вверху справа.">
+        <defs id="art"></defs>
+        <rect y="24" width="640" height="326" fill="url(#pond-depth)"/>
+        <rect y="24" width="640" height="326" fill="url(#water)"/>
+        <rect y="24" width="640" height="326" fill="url(#water-glints)"/>
+        <g id="landing-rings" fill="none" stroke="#d1efff" stroke-width="1.15" aria-hidden="true"/>
+        <path d="M0 0h640v24H0z" fill="url(#hud-sky)"/>
+        <g class="hud">
+          <text x="19" y="15" fill="#00ff00" stroke="#154d3b" stroke-width=".55" paint-order="stroke"><tspan data-text="level">ЖИЗНЕННЫЙ УРОВЕНЬ:</tspan> <tspan id="level">1</tspan></text>
+          <g id="coins"></g>
+          <text x="256" y="15" data-text="allies">СОРАТНИКИ:</text>
+          <g id="lives"></g>
+          <text x="448" y="15" data-text="wealth">БЛАГОСОСТОЯНИЕ:</text>
+          <use href="#cloud" x="587" y="11"/>
+          <text id="score" x="589" y="15" fill="#aa0000" text-anchor="middle">0</text>
+        </g>
+        <g id="pads"></g>
+        <use id="goal" href="#coin"/>
+        <g id="enemies"><use href="#enemy-0-figure" x="-18" y="-19" visibility="hidden"/><use href="#enemy-1-figure" x="-18" y="-19" visibility="hidden"/></g>
+        <ellipse id="actor-shadow" rx="9" ry="2.8" fill="url(#contact-shadow)"/>
+        <g id="actor">
+          <use id="legs" href="#feet"/><use href="#body"/>
+          <path id="seam" d="M0-3Q-2 0 0 4" stroke="#000" stroke-width=".9" fill="none"/>
+          <use id="left-eye" href="#eye"/><use id="right-eye" href="#eye"/>
+          <use id="muzzle" href="#nose"/>
+        </g>
+        <g id="water-rings" fill="none" stroke="#00ffaa" stroke-width="1" visibility="hidden">
+          <ellipse rx="8" ry="4"/><ellipse rx="16" ry="8"/><ellipse rx="24" ry="13"/>
+        </g>
+        <use id="grave" href="#cross" visibility="hidden"/>
+      </svg>
+      <button id="title-screen" aria-label="Перестройка" disabled>
+        <img src="titul.png" width="640" height="350" alt="Perestroika · LocIS presents">
+        <span id="intro-prompt" data-text="intro" hidden>♪ Слушать вступление</span>
+      </button>
+      <div id="overlay" hidden>
+        <div class="notice">
+          <h1 id="message"></h1>
+          <div id="results" hidden>
+            <section id="statistics" hidden><p id="final-score"></p><p id="final-time"></p><p id="final-stats"></p></section>
+            <form id="record-form" hidden>
+              <input id="record-name" aria-labelledby="message" maxlength="8" size="8" autocomplete="off">
+              <button data-text="save">Сохранить рекорд</button>
+            </form>
+            <ol id="records" hidden></ol>
+            <div id="replay-choice" hidden>
+              <svg viewBox="0 0 198 24" aria-hidden="true">
+                <use href="#replay-figure"/><use href="#replay-figure" x="40"/><use href="#replay-figure" x="80"/>
+                <use href="#replay-figure" x="120"/><use href="#replay-figure" x="160"/>
+              </svg>
+              <p data-text="replay"></p><button id="replay-yes" data-text="yes"></button> <button id="replay-no" data-text="no"></button>
+            </div>
+          </div>
+          <button id="continue"></button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button data-language lang="cs">Čeština</button>
+      <button id="help" data-text="help" aria-haspopup="dialog" aria-controls="legend">Справка</button>
+      <button id="animate-water" type="button" aria-pressed="true">Волны: вкл.</button>
+      <button id="animate-actors" type="button">Персонажи</button>
+      <button id="action" aria-label="Слушать вступительную песню" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="action-glyph" d="m8 5 11 7-11 7z"/></svg></button>
+      <button id="sound" aria-label="Выключить звук" aria-pressed="true" title="Выключить звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-line" d=""/></svg></button>
+    </div>
+    <div class="dpad" role="group" aria-label="Направление прыжка">
+      <button data-dir="up" aria-label="Прыгнуть вверх">↑</button>
+      <button data-dir="left" aria-label="Прыгнуть влево">←</button>
+      <button data-dir="down" aria-label="Прыгнуть вниз">↓</button>
+      <button data-dir="right" aria-label="Прыгнуть вправо">→</button>
+    </div>
+    <dialog id="legend" aria-labelledby="legend-name">
+      <header><h1 id="legend-name" data-text="help"></h1><button data-language lang="cs">Čeština</button><button id="legend-close" data-text="back" autofocus>Назад</button></header>
+      <div class="legend-body">
+        <div class="legend-intro"><span data-text="controls"></span><strong data-text="arrows"></strong><span data-text="esc"></span></div>
+        <ul class="legend-list">
+          <li><svg aria-hidden="true" viewBox="-35 -20 70 40"><use href="#leaf"/></svg><span data-text="leaf"></span></li>
+          <li><svg aria-hidden="true" viewBox="-18 -14 36 28"><use href="#ally"/></svg><span data-text="democrat"></span></li>
+          <li><svg aria-hidden="true" viewBox="-18 -14 36 28"><use href="#bureaucrat"/></svg><span data-text="bureaucrat"></span></li>
+          <li><svg aria-hidden="true" viewBox="-16 -12 32 24"><use href="#orb" color="#0000ff"/></svg><span data-text="goods"></span></li>
+          <li><svg aria-hidden="true" viewBox="-16 -12 32 24"><use href="#orb" color="#ff0055"/></svg><span data-text="currency"></span></li>
+          <li><svg aria-hidden="true" viewBox="-16 -12 32 24"><use href="#orb" color="#ffaa55"/></svg><span data-text="tax"></span></li>
+          <li><svg aria-hidden="true" viewBox="-16 -12 32 24"><use href="#orb" color="#aa0000"/></svg><span data-text="venture"></span></li>
+          <li><svg aria-hidden="true" viewBox="-18 -14 36 28"><use href="#coin-25"/></svg><span data-text="coin"></span></li>
+        </ul>
+        <div class="legend-credits">
+          <svg aria-hidden="true" viewBox="0 0 160 25"><use href="#ally" x="18" y="12"/><use href="#ally" x="80" y="12"/><use href="#ally" x="142" y="12"/></svg>
+          <p><span data-text="version"></span><br><span data-text="author"></span></p>
+          <p><span data-text="consultants"></span><br><span data-text="consultantName"></span></p>
+          <p><span data-text="effects"></span><br><span data-text="credit1"></span><br><span data-text="credit2"></span></p>
+        </div>
+        <section id="startup-scores" aria-labelledby="startup-heading" hidden>
+          <h2 id="startup-heading" data-text="best"></h2>
+          <ol id="startup-records"></ol>
+        </section>
+      </div>
+    </dialog>
+    <span id="status" role="status" class="sr"></span>
+    <audio id="recording" preload="auto" src="zvuk/uvod.wav"></audio>
+    <noscript>Чтобы начать игру, включите JavaScript. <span lang="cs">Pro spuštění hry povol JavaScript.</span></noscript>
+  </main>
+</body>
+</html>

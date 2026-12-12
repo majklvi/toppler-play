@@ -1,0 +1,46 @@
+// Original DOS 2.2 first-round snapshot. See analyza/dos-prvni-kolo.md.
+const DOS_BOARD = {
+  fps: 70.0863037109375,
+  scanFrames: [
+    1, 8, 22, 37, 52, 67, 83, 100, 116, 139,
+    154, 177, 198, 216, 244, 269, 296, 327, 345, 369,
+    394, 421, 450, 479, 496, 515, 534, 563, 592, 615,
+    638, 666, 687, 714, 729, 751, 774, 793, 810, 828,
+    848, 867, 901, 924, 954, 977, 1000, 1024, 1045, 1071,
+    1089, 1116, 1138, 1158, 1182, 1200, 1222, 1238, 1252, 1274,
+    1301, 1322, 1352, 1382, 1410, 1432, 1472, 1490, 1509, 1523,
+    1548, 1576, 1592, 1610, 1631, 1649, 1677, 1698, 1720, 1744,
+    1767, 1793, 1810, 1837, 1870, 1894, 1918, 1938, 1963, 1980,
+    2005, 2024, 2044, 2077, 2093, 2113, 2134, 2155, 2175, 2204
+  ],
+  cells: [
+    {"x": 70, "y": 294, "life": 100, "maxLife": 100, "submerged": -10},
+    {"x": 153, "y": 294, "life": 14, "maxLife": 14, "submerged": -5},
+    {"x": 236, "y": 294, "life": 11, "maxLife": 11, "submerged": -1},
+    {"x": 319, "y": 294, "life": 28, "maxLife": 28, "submerged": -11},
+    {"x": 402, "y": 294, "life": 17, "maxLife": 17, "submerged": -2},
+    {"x": 485, "y": 294, "life": -17, "maxLife": 5, "submerged": -17},
+    {"x": 568, "y": 294, "life": -6, "maxLife": 25, "submerged": -6},
+    {"x": 70, "y": 222, "life": 31, "maxLife": 31, "submerged": -2},
+    {"x": 153, "y": 222, "life": 16, "maxLife": 16, "submerged": -4},
+    {"x": 236, "y": 222, "life": -20, "maxLife": 22, "submerged": -20},
+    {"x": 319, "y": 222, "life": -17, "maxLife": 5, "submerged": -17},
+    {"x": 402, "y": 222, "life": -27, "maxLife": 6, "submerged": -27},
+    {"x": 485, "y": 222, "life": -9, "maxLife": 18, "submerged": -9},
+    {"x": 568, "y": 222, "life": -25, "maxLife": 21, "submerged": -25},
+    {"x": 70, "y": 150, "life": 15, "maxLife": 15, "submerged": -2},
+    {"x": 153, "y": 150, "life": -12, "maxLife": 19, "submerged": -12},
+    {"x": 236, "y": 150, "life": -9, "maxLife": 21, "submerged": -9},
+    {"x": 319, "y": 150, "life": -15, "maxLife": 6, "submerged": -15},
+    {"x": 402, "y": 150, "life": -6, "maxLife": 21, "submerged": -6},
+    {"x": 485, "y": 150, "life": -14, "maxLife": 21, "submerged": -14},
+    {"x": 568, "y": 150, "life": 29, "maxLife": 29, "submerged": -18},
+    {"x": 70, "y": 78, "life": 9, "maxLife": 9, "submerged": -5},
+    {"x": 153, "y": 78, "life": -17, "maxLife": 16, "submerged": -17},
+    {"x": 236, "y": 78, "life": -11, "maxLife": 5, "submerged": -11},
+    {"x": 319, "y": 78, "life": -9, "maxLife": 8, "submerged": -9},
+    {"x": 402, "y": 78, "life": -1, "maxLife": 6, "submerged": -1},
+    {"x": 485, "y": 78, "life": 20, "maxLife": 20, "submerged": -13},
+    {"x": 568, "y": 78, "life": 100, "maxLife": 100, "submerged": -10}
+  ]
+};

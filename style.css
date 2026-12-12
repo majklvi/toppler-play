@@ -1,0 +1,99 @@
+:root {
+  color-scheme: dark;
+  background: #080808;
+  color: #fff;
+  font: 16px/1.3 "Courier Prime", Consolas, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center }
+main { width: min(100%, 1280px, calc((100svh - 54px) * 640 / 350)); position: relative }
+.screen { width: 100%; aspect-ratio: 640/350; position: relative; overflow: hidden; background: black }
+#pond, #title-screen, #title-screen img { width: 100%; height: 100%; display: block }
+#title-screen { position: absolute; inset: 0; padding: 0; border: 0; background: black; cursor: pointer }
+#title-screen img { image-rendering: pixelated }
+#title-screen:disabled { cursor: default }
+#intro-prompt { position: absolute; right: 6px; bottom: 6px; padding: 3px 8px; background: #080808; color: #ffff55; border: 1px solid #55aaff; font-size: clamp(12px, 1.4vw, 16px) }
+.hud { font: bold 10px "Courier Prime", Consolas, monospace; letter-spacing: .2px }
+#overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #0005 }
+[hidden], #title-screen[hidden], #overlay[hidden] { display: none }
+.notice { padding: .8em 1.4em; text-align: center; background: black; border: 2px solid #55aaff; color: #ffff55 }
+.notice h1 { margin: 0 0 .4em; font-size: clamp(16px, 3vw, 28px) }
+.notice { max-height: 94%; max-width: 94%; overflow: auto }
+#results { font-size: clamp(12px, 1.5vw, 16px); color: white }
+#results p { margin: .4em 0 }
+#records { padding-left: 2em; margin: .4em 0; font-variant-numeric: tabular-nums }
+#records li { white-space: pre }
+#final-stats { white-space: pre-line }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+.notice button { background: black; color: white; border: 1px solid #55aaff; padding: .3em .8em }
+.controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 3px 4px }
+.controls button, .dpad button { background: #111; border: 1px solid #393939; color: #c1c1c1; border-radius: 2px; min-width: 44px; height: 44px }
+.controls svg { width: 17px; height: 17px; vertical-align: middle; fill: currentColor }
+#sound-line { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
+.controls button:hover, .dpad button:active { color: white; border-color: #55aaff }
+button:focus-visible { outline: 2px solid #ffff55; outline-offset: -3px }
+.dpad { display: none }
+.sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+#legend {
+  width: min(94vw, 880px); max-height: 94svh; overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(10px, 2vw, 24px); background: #a00; color: white; border: 2px solid #000;
+}
+#legend::backdrop { background: #000c }
+#animate-water[aria-pressed="true"], #animate-actors[aria-pressed="true"] { color: #b6e2ff }
+#legend[data-mode="startup"]::backdrop { background: black }
+#legend header { display: flex; align-items: center; gap: .5em; margin-bottom: .8em }
+#legend header h1 { margin: 0 auto 0 0; color: #ffff55; font-size: 1.25em }
+#legend button { background: #170303; border: 1px solid #ffa; min-height: 40px; padding: 0 .65em }
+.legend-body { display: grid; grid-template-columns: 2fr 3fr; gap: 12px 16px }
+.legend-intro, .legend-credits { text-align: center; align-content: center }
+.legend-intro { display: grid; gap: .4em; padding: .5em; color: #ffffaa }
+.legend-list, .legend-credits { border: 2px solid #161616; box-shadow: 2px 2px #111 }
+.legend-list { grid-column: 2; grid-row: 1 / 3; list-style: none; margin: 0; padding: .65em; background: #5555aa }
+.legend-list li { display: grid; grid-template-columns: 44px 1fr; gap: .8em; align-items: center; padding: .32em 0 }
+.legend-list svg { width: 42px; height: 29px }
+.legend-credits { background: #aaaa55; color: #102b08; padding: .9em .5em; font-size: .9em }
+.legend-credits svg { width: 80%; height: 26px }
+.legend-credits p { margin: .7em 0 0 }
+.legend-intro { grid-area: 1 / 1 }
+.legend-credits { grid-area: 2 / 1 }
+#startup-scores {
+  grid-column: 1; grid-row: 1 / 3; align-self: start; justify-self: center; z-index: 1;
+  padding: .5em 1em; background: #ffaa55; color: black; border: 2px solid black; box-shadow: 2px 2px black;
+}
+#startup-heading { margin: 0 0 .4em; text-align: center; color: #ffff55; text-shadow: 1px 1px #684400; text-transform: uppercase; font-size: 1em }
+#startup-records { padding-left: 2em; margin: 0; font-variant-numeric: tabular-nums }
+#startup-records li { white-space: pre }
+#startup-records li:first-child { color: #a00 }
+#startup-records li:nth-child(2), #startup-records li:nth-child(3) { color: #383883 }
+@media (min-width: 601px) {
+  #startup-scores { grid-row: 1; margin-bottom: -1.6em; font-size: .9em; line-height: 1.18 }
+  #legend[data-mode="startup"] .legend-credits { padding-top: 1.8em }
+  #legend[data-mode="startup"] .legend-credits svg { display: none }
+}
+#overlay[data-stage] .notice { background: #ffaa55; color: #381600; border-color: #000; box-shadow: 2px 2px #000 }
+#overlay[data-stage] #results { color: #211000 }
+#overlay[data-stage] button { color: black; background: #ffce8b; border-color: #542700 }
+#replay-choice svg { display: block; width: min(100%, 340px); margin: auto }
+#record-name { font: inherit }
+#records, #final-stats { text-align: left }
+@media (max-width: 600px) {
+  .legend-body { display: flex; flex-direction: column }
+  .legend-intro { gap: .1em }
+  #startup-scores { order: -1; align-self: stretch }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  main { width: min(100%, calc((100svh - 158px) * 640 / 350)) }
+  .dpad { display: grid; grid-template-columns: repeat(3, 54px); gap: 4px; justify-content: center; padding-bottom: 5px }
+  .dpad button { font-size: 1.4rem; touch-action: none; user-select: none }
+  [data-dir=up] { grid-column: 2 }
+  [data-dir=left] { grid-column: 1 }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 550px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 144px; width: min(100%, calc((100svh - 2px) * 640 / 350 + 144px)) }
+  .screen { grid-column: 1; grid-row: 1 / 3; align-self: center }
+  .controls, .dpad { grid-column: 2; align-self: center }
+  .controls { justify-content: center }
+  .controls button { font-size: .8rem }
+  .dpad { grid-template-columns: repeat(2, 48px) }
+  [data-dir] { grid-column: auto }
+}
