@@ -99,20 +99,21 @@ const Perestrojka = (() => {
       const layout = recorded ? this.reference.cells : shuffleBoard(this.level, this.columns, this.rows, this.radius,
         () => this.clockByte(), () => this.rand15());
       this.recorded = recorded;
-      this.workClock = !recorded && this.level > 2;
-      this.scanEnd = 0;
+      this.enemies = [null, null];
+      this.scanUsesWork = this.usesWorkClock();
       this.scanEndSlot = 0;
-      this.fixedEnemyMs = 0;
-      this.fixedSinkMs = 0;
+      this.fixedOffsetMs = 0;
       this.visitOffsets = new Float64Array(layout.length);
       this.scanMs = 0;
-      if (!this.workClock) {
+      if (!this.scanUsesWork) {
         const [fast, slow] = this.level === 1 ? [25550, 31019] : [28436, 31533];
         this.scanMs = (fast + this.random() * (slow - fast)) / 98;
       }
+      this.fixedScanMs = this.scanMs;
       this.cells = layout.map(cell => ({ ...cell, changed: 0, duration: 0, born: -Infinity, sank: -Infinity }));
+      this.scanEnd = this.scanUsesWork ? 0 : this.slotTime(0);
       this.cells.forEach((cell, index) => {
-        cell.duration = this.workClock ? Infinity : this.slotTime(index);
+        cell.duration = this.scanUsesWork ? Infinity : this.slotTime(index);
         cell.progress = 0;
         if (cell.item === 'zbozi') this.stats.goodsPlaced++;
         if (cell.item === 'devizy') this.stats.currencyPlaced++;
@@ -126,7 +127,6 @@ const Perestrojka = (() => {
       this.sampleRemaining = 0;
       this.sampleElapsed = 0;
       this.death = null;
-      this.enemies = [null, null];
       this.enemyPoses = [0, 1].map(frame => ({ next: frame, draws: [{ start: 0, at: 0, end: 0, from: frame, frame }] }));
       this.enemyStepTimes = [];
       this.catchAt = null;
@@ -267,8 +267,9 @@ const Perestrojka = (() => {
       const scoreAt = toneAt + enemySinkTiming.prelude;
       const finishAt = scoreAt + enemySinkTiming.ripples;
       this.enemySink = { index, slot, toneAt, scoreAt, finishAt, multipliers: null };
-      if (!this.workClock) {
-        this.fixedSinkMs += finishAt - this.time;
+      if (!this.scanUsesWork) {
+        this.fixedOffsetMs += finishAt - this.time;
+        this.scanEnd += finishAt - this.time;
       } else {
         // A venture can add an enemy after this scan's work was estimated.
         const next = this.nextSlot === this.scanEndSlot ? this.scanEnd :
@@ -435,8 +436,12 @@ const Perestrojka = (() => {
       this.cells[this.goal].life = this.cells[this.goal].maxLife;
     }
 
+    usesWorkClock() {
+      return !this.recorded && (this.level > 2 || (this.level === 2 && this.enemies.some(Boolean)));
+    }
+
     scanStart(scan) {
-      if (!this.recorded) return (scan + 1 / this.cells.length) * this.scanMs;
+      if (!this.recorded) return (scan + 1 / this.cells.length) * this.fixedScanMs;
       const last = this.referenceTimes.length - 1;
       if (scan <= last) return this.referenceTimes[scan];
       return this.referenceTimes[last] + (scan - last) * scanMs;
@@ -446,7 +451,7 @@ const Perestrojka = (() => {
       const count = this.cells.length;
       const scan = Math.floor(slot / count);
       const start = this.scanStart(scan);
-      return this.fixedSinkMs + start + (this.scanStart(scan + 1) - start) * (slot % count) / count;
+      return this.fixedOffsetMs + start + (this.scanStart(scan + 1) - start) * (slot % count) / count;
     }
 
     protectedCell(index) {
@@ -532,10 +537,7 @@ const Perestrojka = (() => {
           }
           // Finish this same pass. The second actor sees the player's new position.
           const remainingWork = this.stepEnemies(slot + 1);
-          if (this.catchAt === null) {
-            if (this.workClock) this.planScan(remainingWork);
-            else this.fixedEnemyMs = this.time - this.slotTime(this.nextSlot) + remainingWork;
-          }
+          if (this.catchAt === null) this.planScan(remainingWork);
           if (this.sampleRemaining) {
             this.advance(end - this.time, applyDodge);
             return;
@@ -546,30 +548,28 @@ const Perestrojka = (() => {
           this.advanceEnemySink(end);
           if (this.enemySink) break;
         }
-        if (this.workClock && this.nextSlot === this.scanEndSlot) {
-          if (this.scanEnd > end) break;
-          this.time = this.scanEnd;
+        if (this.nextSlot === this.scanEndSlot) {
+          const boundary = this.scanEnd;
+          if (boundary > end) break;
+          this.time = boundary;
+          const useWork = this.usesWorkClock();
+          // Resume the quiet board's measured cadence at the end of the last chase scan.
+          if (this.scanUsesWork && !useWork) this.fixedOffsetMs += boundary - this.slotTime(this.nextSlot);
+          this.scanUsesWork = useWork;
           const enemyMs = this.stepEnemies();
           if (this.catchAt !== null) continue;
-          this.planScan(enemyMs);
+          if (useWork) this.planScan(enemyMs);
+          else {
+            this.scanMs = this.fixedScanMs;
+            this.scanEndSlot += this.cells.length;
+            this.scanEnd = this.slotTime(this.scanEndSlot);
+          }
         }
         const index = this.nextSlot % this.cells.length;
-        const nominal = this.workClock ? this.scanEpoch + this.visitOffsets[index] : this.slotTime(this.nextSlot);
-        let due = nominal;
-        if (!this.workClock) {
-          // Keep the measured scan boundaries and visit leaves after both turns.
-          if (index === 0 && this.scanEndSlot === this.nextSlot) {
-            if (due > end) break;
-            this.time = due;
-            this.fixedEnemyMs = this.stepEnemies();
-            this.scanEndSlot += this.cells.length;
-            if (this.catchAt !== null) continue;
-          }
-          due += this.fixedEnemyMs * (1 - index / this.cells.length);
-        }
+        const due = this.scanUsesWork ? this.scanEpoch + this.visitOffsets[index] : this.slotTime(this.nextSlot);
         if (due > end) break;
         this.time = due;
-        const duration = this.workClock ? this.scanMs : this.slotTime(this.nextSlot + this.cells.length) - nominal;
+        const duration = this.scanUsesWork ? this.scanMs : this.slotTime(this.nextSlot + this.cells.length) - due;
         this.nextSlot++;
         if (this.protectedCell(index)) continue;
         const cell = this.cells[index];
